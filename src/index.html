@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Pidgey’s Adventure</title><style>/*STYLE*/</style></head>
+<body><div id="credits"><div>Produzido por <strong>LucianoNeo</strong><small>2026</small></div><div id="notice" lang="pt-BR"><b>Projeto de fã não oficial</b><p>Pokémon e seus personagens pertencem aos respectivos titulares.<br>Este projeto não é afiliado à Nintendo nem à The Pokémon Company.</p><small>© Pokémon. © Nintendo / Creatures Inc. / GAME FREAK inc.</small></div></div><main inert id="game" data-state="title">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 6q-1 4-5 0l-2-2H9l-2 2q-4 4-5 0l1-6q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.5-2h.1"/></symbol>
+<symbol id="feather" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M3 31 23 9 9 27Q27 24 29 4L29 1Q20 2 15 6l-3 7 1-5Q6 14 6 24L1 29Z"/></symbol>
+<symbol id="sprig" viewBox="0 0 100 44">
+<path d="M99 34Q55 40 12 13M60 32 36 11m39 23-11-14M44 26l-20 4" fill="none" stroke-width="1.6"/>
+<path fill="currentColor" stroke="none" d="M26 21Q11 21 1 7Q21 8 26 21M51 24Q34 19 32 2Q48 8 51 24M72 30Q58 24 60 11Q73 17 72 30M45 26Q32 39 16 30Q29 24 45 26M69 34Q58 46 42 39Q51 30 69 34"/>
+</symbol>
+</svg>
+<div id="world"></div><div id="wash"></div><div id="shade"></div><div id="grain"></div>
+<section id="cover">
+<h1 aria-label="A Pidgey’s Adventure">
+<span class="a"><svg><use href="#sprig"/></svg>A<svg><use href="#sprig"/></svg></span>
+<span class="name">Pidgey’s</span><span class="story">Adventure</span>
+</h1>
+<div class="rule"><i></i></div>
+<button id="start"><svg viewBox="0 0 22 24"><path fill="currentColor" stroke="none" d="M4 4Q4 1 7 3L20 11Q22 12 20 14L7 22Q4 24 4 20Z"/></svg>Iniciar aventura</button>
+<button id="help" class="plain"><svg><use href="#pad"/></svg>Controles</button>
+</section>
+<header><button id="audio" aria-label="Ajustar áudio" aria-haspopup="dialog"><svg><use href="#sound"/></svg></button>
+<button id="full" aria-label="Tela cheia"><svg><use href="#expand"/></svg></button>
+<button id="stop" aria-label="Pausar"><svg><use href="#pause"/></svg></button></header>
+<div id="counter" role="img" aria-label="3 de 3 corações"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg></div>
+<button id="skip" class="plain">Pular cena <kbd>Esc</kbd></button>
+<div id="tip"></div><div id="chapter"><span>Continua...</span></div><div id="cinema"><div id="curtain"></div><div id="line" aria-live="polite"></div></div>
+<aside id="learned" role="status" hidden><strong>Pidgey aprendeu <em>GUST</em>!</strong><div id="gustHint"></div></aside>
+<div id="touch"><div id="stick" role="group" aria-label="Analógico de movimento"><i></i></div><button hidden id="gust" aria-label="Usar GUST" aria-keyshortcuts="X"><svg viewBox="0 0 64 64" aria-hidden="true">
+<path fill="#fffce0" stroke="none" d="M5 30Q14 37 43 25C60 17 46 5 41 14Q38 19 45 19C38 25 32 15 39 10C51 1 64 20 48 29Q22 43 5 30M8 40Q20 46 48 33C62 27 63 44 53 44Q48 44 50 39C57 43 58 34 51 36Q20 52 8 40M19 49Q28 50 39 45C55 39 51 59 40 55Q36 53 39 51C43 56 50 47 42 48Q25 55 19 49"/>
+<path fill="#cfff97" stroke="none" d="M10 24Q15 10 30 14L17 22L31 16Q27 27 10 24"/></svg><b>X</b><span>GUST</span></button><button id="fly" aria-label="Pular ou bater asas"><svg><use href="#feather"/></svg></button></div>
+<div id="modal" hidden><section id="box">
+<div id="kicker"></div><h2></h2>
+<div id="desc"></div>
+<button id="resume"></button>
+<button id="again" class="plain">Reiniciar fase</button>
+<button id="home" class="plain">Voltar ao início</button>
+</section></div>
+<dialog id="mixer" aria-labelledby="mixTitle">
+<div id="mixTitle">Áudio</div>
+<label>Música <output></output><input type="range" min="0" max="100" data-channel="music"></label>
+<label>Efeitos <output></output><input type="range" min="0" max="100" data-channel="effects"></label>
+<label>Narração <output></output><input type="range" min="0" max="100" data-channel="voice"></label>
+<footer><button id="silence">Silenciar tudo</button><button id="mixClose">Concluir</button></footer>
+</dialog>
+
+</main><div id="load" role="status"><span>Abrindo o bosque…</span><progress aria-label="Carregamento"></progress><button hidden id="retry">Tentar novamente</button></div><!--LICENSES--><script>/*GAME*/</script></body></html>
