@@ -1,10 +1,18 @@
 # A Pidgey’s Adventure
 
+[![Menu de A Pidgey’s Adventure com Pidgey em um galho iluminado pelo sol](docs/imagens/capa.jpg)](https://lucianoneo.github.io/a_pidgeys_adventure/)
+
 [Jogar v0.0.1 no GitHub Pages](https://lucianoneo.github.io/a_pidgeys_adventure/)
 
 Para jogar localmente, execute `npm ci` e `npm run build`. Abra **index.html** com um navegador que tenha WebGL 2 ativo. O jogo inteiro fica nesse arquivo e funciona offline. Para ver a abertura com áudio, deixe o ícone do alto-falante ligado e escolha **Iniciar aventura**.
 
 ## Bosque da Aurora
+
+| Entre as copas | Descanso no ninho |
+|:---:|:---:|
+| ![Pidgey salta sobre Butterfree entre dois galhos](docs/imagens/borboleta.jpg) | ![Pidgey se aconchega no ninho à margem do riacho](docs/imagens/descanso.jpg) |
+| **Travessia do riacho** | **Primeira rajada** |
+| ![Pidgey atravessa o riacho sobre um tronco flutuante](docs/imagens/trecho25.jpg) | ![Pidgey usa GUST contra Beedrill e os galhos que bloqueiam a passagem](docs/imagens/rajada.jpg) |
 
 A abertura dura 101,4 segundos e termina com um salto do ninho até o primeiro galho. Na fase 1 estendida, aviste a pena da mãe na copa. Pule o galho frágil antes que ele se parta. Depois, escolha um dos dois caminhos na bifurcação. Pouse no ninho da margem para ativar o ponto de descanso e recuperar os três corações. O ninho só restaura a vida na primeira visita. A correnteza leva a pena. Atravesse pelas pedras e pelo tronco móvel. Espere o Beedrill subir no último vão e alcance a pena após o salto. Galhos quebrados indicam a trilha adiante. Pidgey começa com três corações. Cada queda ou golpe tira um coração. Uma queda causada pelo golpe conta uma única vez. Ao receber um golpe, o filhote recua, tenta se equilibrar com as asas e se recupera onde aterrissar. Se cair, volta ao último galho seguro ou ao ponto de retorno na margem. Sem corações, aparece Game Over. Tentar novamente reinicia a fase com três corações.
 
