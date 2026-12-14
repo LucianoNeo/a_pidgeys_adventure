@@ -73,6 +73,35 @@ export function createFilm(scene,baby,ma,pa,stranger){
  const berries=group(fx)
  orchardFruit(berries)
  const leaves=Array.from({length:14},(_,i)=>leaf(fx,i,.35))
+ // The GLBs are anchored at the claw tips. Sink those tips into the moss
+ // so the pads bear weight, and keep breathing above the legs.
+ function footing({root},depth){
+  const pads=['LFoot','RFoot'].map(name=>{
+   const shade=halo(fx,0x160d12,0,0,0,1.04,.63)
+   shade.rotation.x=-Math.PI/2
+   return {name,shade}
+  })
+  return flex=>{
+   const {modelRoot,bone,pose}=root.userData
+   const w=root.visible&&modelRoot?.visible?pose.planted:0
+   if(w){
+    modelRoot.position.y*=1-w
+    root.position.y=T.MathUtils.lerp(root.position.y,(2.6+root.position.x)*sin(flex)-depth,w)
+   }
+   for(const {name,shade} of pads){
+    const foot=w&&bone(name)
+    shade.visible=!!foot
+    if(!foot)continue
+    scene.worldToLocal(foot.getWorldPosition(shade.position))
+    shade.position.x+=.094*pose.dir
+    shade.position.z+=.045
+    shade.position.y=.031+(2.6+shade.position.x)*sin(flex)
+    shade.rotation.set(-Math.PI/2,-flex,0)
+    shade.material.opacity=.96*w
+   }
+  }
+ }
+ const fatherFeet=footing(pa,.038),motherFeet=footing(ma,.036)
  function actor(model,t,x,y,z,size,...pose){
   if(model.root.userData.modelAnchor)
    model.root.userData.modelAnchor.position.y=model.root.userData.modelAnchorBaseY
@@ -218,7 +247,7 @@ export function createFilm(scene,baby,ma,pa,stranger){
 
   }
   const protect=ease(14.23,15.6,t)-ease(20.83,21.85,t)
-  const mx=1.22+7.1*carry-.28*protect-.13*sin(t*1.56)*(1-danger)-.12*swing
+  const mx=1.22+7.1*carry-.28*protect-.12*swing
   const my=.046+.08*protect+3.91*carry+.69*lift+.084*lift*sin((t-23)*7.4)
   const song=0,call=0
   berries.visible=now>9&&now<59
@@ -258,11 +287,11 @@ export function createFilm(scene,baby,ma,pa,stranger){
    const arrival=ease(9.4,14.15,now),dip=ease(14.15,14.86,now)-ease(15,15.75,now)
    const flight=1-ease(13.69,14.44,now)
    pa.root.visible=now>9
-   actor(pa,now,-1.49-6.4*(1-arrival)-.19*dip,.04+3.1*(1-arrival)+.28*flight*sin(now*4),0,1.19,1,flight,0,-.37*dip,-.26-.22*dip,0,.48)
+   actor(pa,now,-1.49-6.4*(1-arrival),.04+3.1*(1-arrival)+.28*flight*sin(now*4),0,1.19,1,flight,0,-.37*dip,-.26-.22*dip,0,.48)
    pa.root.scale.y*=1-.09*(ease(14,14.15,now)-ease(14.15,14.58,now))
    Object.assign(pa.root.userData.pose,{cry:.28*(1-ease(14.85,15.1,now))})
    const shelter=ease(17.45,18.52,now)-ease(20.91,21.86,now)
-   actor(ma,now,mx-.06*shelter,.046,-.055,1.07,-1,.54*shelter,0,-.15*shelter,-.26,0,.4)
+   actor(ma,now,mx,.046,-.055,1.07,-1,.54*shelter,0,-.15*shelter,-.26,0,.4)
    Object.assign(ma.root.userData.pose,{shelter,face:shelter>.65?'joy':null})
    const turn=ease(9,10,now)-ease(15.45,16.42,now)+ease(24,25,now)-ease(26,27,now)
    const tryFly=ease(22.38,22.9,now)-ease(23.96,24.5,now)
@@ -339,6 +368,8 @@ export function createFilm(scene,baby,ma,pa,stranger){
    m.scale.set((.16+i%3*.048)*(1-a/1.1),.033*(1-a/1.1),.017)
    m.rotation.set(a*5+i,0,theta+a*1.86)
   })
+  pa.root.userData.pose.planted=ease(13.95,14.15,now)*(1-ease(15.82,16.1,t))
+  ma.root.userData.pose.planted=1-ease(22.52,22.83,t)
   if(clock>=17.65&&clock<25.65){
    debris.forEach(o=>o.visible=false)
    const shot=battle.draw(clock,pa,stranger)
@@ -370,9 +401,11 @@ export function createFilm(scene,baby,ma,pa,stranger){
   if(now>33&&now<40.8)return {cx:.09-.34*ease(35,35.7,now),cy:.83-.18*ease(35,35.7,now),h:2.42+.24*cos(now*1.09),cold,roll:0,yaw:0}
   return {cx:cx+impact*.057*sin(83*t),cy:cy+impact*.061*cos(71*t),h,cold,roll,yaw}
  }
- function contact(elapsed){
+ function contact(elapsed,flex){
   const now=storyTime(elapsed)
   const clock=choreography(now)
+  fatherFeet(flex)
+  motherFeet(flex)
   if(berries.visible&&(now<48.76||now>=49.93)){
    const jaw=pa.root.userData.bone('Jaw')
    const drop=ease(14.88,15.36,now)

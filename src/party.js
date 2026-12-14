@@ -141,7 +141,7 @@ function birdPose(rot,id,p,t){
  const {bank=0,kick=0,brace=0,sweep=0,cry=0,glance=0,preen=0,stretch=0,headLag=0}=p
  const {braceFeet=0,knee=0,tailLift=0}=p
  const fold=clamp(p.spineFold||0),splay=clamp(p.wingSplay||0),impact=clamp(p.impact||0),prone=clamp(p.prone||0)
- const legFlight=p.idle!==undefined||p.shelter||knee?0:f*(1-braceFeet)
+ const legFlight=p.idle!==undefined||p.shelter||knee?0:f*(1-braceFeet)*(1-(p.planted??0))
  const lean=-tilt+.09*w+.42*hurt+.035*sin(t*3.8)+.079*w*sin(2*stride)
  rot('Hips',-.12*fold+.13*impact)
  rot('Spine1',lean+.62*fold+.38*impact-.07*headLag+.22*prone,.095*w*step,.125*w*cos(stride)+.13*fold)

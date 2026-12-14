@@ -4,7 +4,9 @@ Atualizado em 14/12/2026.
 
 ## Onde paramos
 
-- A v0.0.1 está pronta. A abertura foi aprovada e deve permanecer como está até novo pedido.
+- A v0.0.1 está pronta. A abertura foi aprovada, com ajuste posterior no apoio dos pais no galho.
+- Na cena do ninho, `film.js` fixa as patas dos pais no musgo e posiciona uma sombra por pata.
+  `main.js` repassa a inclinação do galho e `party.js` mantém as pernas apoiadas ao abrir as asas.
 - A tela inicial mostra a versão no canto inferior direito. O build lê o valor de `package.json`.
 - Cada push na `main` aciona `.github/workflows/pages.yml` para compilar e publicar o HTML no GitHub Pages.
 - `src/film.js` reajusta a câmera e o ritmo da queda, do impacto e da retomada do voo

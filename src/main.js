@@ -459,7 +459,7 @@ function frame(ms){
    const {dir,motion,tilt,yaw}=a.root.userData.pose
    animateLocal(a.root,dt,dir,motion,motion==='walk'?.062*(1+cos(2*p.stride)):0,tilt,yaw,a.root.userData.pose.t??time)
   }
-  contact=state==='film'?film.contact(elapsed):null
+  contact=state==='film'?film.contact(elapsed,flex):null
   const viewH=h*Math.max(1,(state==='title'?1.67:1.65)/ratio)
   const distance=state==='title'?16:6.7+h*.48
   if(asleep||gorge)stage.updateMatrixWorld(true)
