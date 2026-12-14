@@ -154,3 +154,5 @@ body{background:black}
 #notice b{font:400 1.48em Story,Georgia,serif;color:#ffe6ab}
 #notice p{margin:.7em 0 1.1em}
 #credits #notice small{letter-spacing:.02em;font-size:.82em;color:#efe0bc}
+#version{position:absolute;right:2cqw;bottom:2cqh;color:#fff1c9;font:clamp(11px,2cqh,18px) Georgia,serif;letter-spacing:.06em;text-shadow:0 1px 4px #031f2e,0 0 8px #031f2e;pointer-events:none}
+main:not([data-state=title]) #version{display:none}
