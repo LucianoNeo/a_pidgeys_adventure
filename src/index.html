@@ -30,7 +30,7 @@
 <button id="stop" aria-label="Pausar"><svg><use href="#pause"/></svg></button></header>
 <div id="counter" role="img" aria-label="3 de 3 corações"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C11 24 1 17 1 9A8 8 0 0 1 16 6A8 8 0 0 1 31 9Q31 17 16 28Z"/><path d="M5 10Q6 5 10 6" fill="none" stroke="#fff8df" stroke-width="2.6"/></svg></div>
 <button id="skip" class="plain">Pular cena <kbd>Esc</kbd></button>
-<div id="tip"></div><div id="chapter"><span>Continua...</span></div><div id="cinema"><div id="curtain"></div><div id="line" aria-live="polite"></div></div>
+<div id="tip" role="status" aria-live="polite" aria-atomic="true"></div><div id="chapter"><span>Continua...</span></div><div id="cinema"><div id="curtain"></div><div id="line" aria-live="polite"></div></div>
 <aside id="learned" role="status" hidden><strong>Pidgey aprendeu <em>GUST</em>!</strong><div id="gustHint"></div></aside>
 <div id="touch"><div id="stick" role="group" aria-label="Analógico de movimento"><i></i></div><button hidden id="gust" aria-label="Usar GUST" aria-keyshortcuts="X"><svg viewBox="0 0 64 64" aria-hidden="true">
 <path fill="#fffce0" stroke="none" d="M5 30Q14 37 43 25C60 17 46 5 41 14Q38 19 45 19C38 25 32 15 39 10C51 1 64 20 48 29Q22 43 5 30M8 40Q20 46 48 33C62 27 63 44 53 44Q48 44 50 39C57 43 58 34 51 36Q20 52 8 40M19 49Q28 50 39 45C55 39 51 59 40 55Q36 53 39 51C43 56 50 47 42 48Q25 55 19 49"/>
@@ -50,4 +50,4 @@
 <footer><button id="silence">Silenciar tudo</button><button id="mixClose">Concluir</button></footer>
 </dialog>
 
-</main><div id="load" role="status"><span>Abrindo o bosque…</span><progress aria-label="Carregamento"></progress><button hidden id="retry">Tentar novamente</button></div><!--LICENSES--><script>/*GAME*/</script></body></html>
+</main><div id="load" role="status" aria-label="Carregando o jogo"><img id="loadingPidgey" alt="" aria-hidden="true"><button hidden id="retry">Tentar novamente</button></div><!--LICENSES--><script>/*GAME*/</script></body></html>

@@ -15,7 +15,7 @@ export const intro=new Audio(track)
 const opening=[intro,new Audio(openingMusic),new Audio(openingFx)]
 const channels=['voice','music','effects']
 const buses={}
-export const volumes={music:100,effects:100,voice:100}
+export const volumes={music:78,effects:100,voice:100}
 let muted=false
 try{
  const saved=JSON.parse(localStorage.getItem('pidgey.audio'))

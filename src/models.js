@@ -15,10 +15,12 @@ export function tex(el){
  const t=new T.CanvasTexture(el);t.colorSpace=T.SRGBColorSpace;return t
 }
 const brush=tex(canvas(512,512,(c,w,h)=>{
+ let seed=13871
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  c.fillStyle='#dedede';c.fillRect(0,0,w,h)
  for(let i=0;i<15400;i++){
-   c.fillStyle=Math.random()>.5?'#ffffff54':'#93789324'
-   c.beginPath();c.ellipse(Math.random()*w,Math.random()*h,1+Math.random()*10,Math.random()*3,-.47+Math.random()*.4,0,PI*2);c.fill()
+   c.fillStyle=random()>.5?'#ffffff54':'#93789324'
+   c.beginPath();c.ellipse(random()*w,random()*h,1+random()*10,1+random()*2.1,-.47+random()*.4,0,PI*2);c.fill()
  }
 }))
 const paints=new Map()

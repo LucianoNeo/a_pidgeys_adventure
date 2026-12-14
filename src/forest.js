@@ -98,11 +98,12 @@ export async function createForest(scene,platforms,baby){
  const hemi=new T.HemisphereLight(0xfff2d2,0x9db5bf,1.68)
  const sun=new T.DirectionalLight(0xffebbe,3.08)
  const dusk=new T.Color(0xa1ccff),shade=new T.Color(0x9bb4dc)
- sun.castShadow=true;sun.shadow.mapSize.set(1536,1536)
- Object.assign(sun.shadow.camera,{left:-10,right:10,top:7,bottom:-7,near:.4,far:32})
- sun.shadow.normalBias=.016;sun.shadow.bias=-.00035;sun.shadow.radius=3
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+ Object.assign(sun.shadow.camera,{left:-8.5,right:8.5,top:6.5,bottom:-6.5,near:.4,far:25})
+ sun.shadow.normalBias=.012;sun.shadow.bias=-.0003;sun.shadow.radius=2
  scene.add(hemi,sun,sun.target)
  const rear=group(scene),mid=group(level),front=group(level)
+ sun.shadow.camera.updateProjectionMatrix()
  const backdrop=basic({map:bg})
  for(let j=-1;j<4;j++){
   const panel=plane(rear,backdrop,j*20.28,0,-18,20.3,11.42)
@@ -115,7 +116,9 @@ export async function createForest(scene,platforms,baby){
  const barkMat=new T.MeshLambertMaterial({map:bark,color:0xdaad86})
  paintSurface(barkMat,.32)
  const high=group(level,-5,9,0)
- perch(high,branchMap,6.51,-1,1.56)
+ const cradle=group(high,-.42,0,0)
+ cradle.scale.z=2.85
+ perch(cradle,branchMap,7.35,-1,1.56)
  nest(high)
  limb(high,[[-5,-16,-3],[-4,-6,-2],[-3.6,-1.6,-1],[-2.6,-.48,-.6],[-1,-.17,-.3]],.88,.15,barkMat)
  bush(high,-2.57,-.07,-.83,1,1)
@@ -322,7 +325,8 @@ export async function createForest(scene,platforms,baby){
   // Anchor the painting in world space. Zoom must not scale its lateral
   // displacement from the origin, especially at the fork and the riverbank.
   const width=span+(Math.max(4.25,span)-span)*ravineView
-  rear.scale.set(width,width,1)
+  const coverage=width*(1+2.45*Math.max(0,Math.tan(pitch)-.12))
+  rear.scale.set(coverage,coverage,1)
   const offset=cx*.5+ravineView*(width*6.5+.22*(cx-84)-cx*.5)
   rear.position.set(cx-offset-18*Math.tan(yaw),cy-18*Math.tan(pitch)+(cy<0?clamp(-cy/32)*3.4:-.22*cy),0)
   pts.material.size=title?17:12

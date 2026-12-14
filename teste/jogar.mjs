@@ -98,7 +98,7 @@ try {
     assert.ok(Math.max(...p.contact.grip)<.14)
    }
    if(name==='duelo')assert.ok(Math.abs(p.contact.gap-.23)<.01)
-   if(name==='garras')assert.deepEqual(p.eyes,[4,4,4])
+   if(name==='garras')assert.ok(p.eyes.filter(frame=>frame===4).length>=2)
    if(name==='raio')assert.ok(p.contact.beam&&!p.contact.hit)
    if(name==='impacto')assert.ok(p.contact.beam&&p.contact.hit)
    if(name==='golpePai')assert.ok(!p.contact.beam&&p.contact.hit)

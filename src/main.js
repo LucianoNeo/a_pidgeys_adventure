@@ -9,12 +9,14 @@ import {readyTextures} from './assets.js'
 import {checkAssets,animateLocal} from './local.js'
 import {createFilm,duration} from './film.js'
 import {createInsects} from './insects.js'
+import loadingAnimation from '../arte/pidgey-loading.gif'
 import {startMenuMusic,motionAudio,volumes,applyVolume,syncOpening,nearby,enable,mute,music,scoreStatus,lament,sound,intro,playback} from './audio.js'
 import {player as p,enemies,enemyPose,landingDuration,flightTime,gustCooldown,platforms,last,restart,advance,hitDuration,crown,bank,fragile,log,fork} from './logic.js'
 const $=id=>document.getElementById(id)
 const game=$('game'),keys=new Set(),touch=matchMedia('(pointer:coarse)').matches
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.1,100)
 let idle=0,contact,render,forest,ratio=1.78,state='title',dialog='',time=0,elapsed=0,previous=0,cold=0,cx=0,cy=0,h=5.5,finish=0
+$('loadingPidgey').src=loadingAnimation
 const stage=new T.Group();scene.add(stage)
 const baby=bird(stage,'baby'),ma=bird(stage,'mother'),pa=bird(stage,'father'),stranger=bird(stage,'shadow')
 const film=createFilm(stage,baby,ma,pa,stranger),insects=createInsects(scene)
@@ -48,8 +50,17 @@ function updateGust(){
  button.title=ready?'GUST disponível':'GUST indisponível'
  button.style.setProperty('--charge',(1-p.cooldown/gustCooldown)*360+'deg')
 }
+let tipValue=''
 function tip(text=''){
- if($('tip').innerHTML!==text)$('tip').innerHTML=text
+ const el=$('tip')
+ if(tipValue===text)return
+ tipValue=text
+ el.classList.remove('arrive')
+ if(text){
+  el.replaceChildren()
+  el.append(document.createRange().createContextualFragment(text))
+  el.animate([{opacity:0,transform:'translate(-50%,.7cqh)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:220,easing:'ease-out'})
+ }else el.replaceChildren()
 }
 function resize(){
  let w=game.clientWidth,v=game.clientHeight
@@ -215,6 +226,10 @@ function event(kind){
  sound(kind==='fall'&&p.checkpoint?'splash':kind)
  if(kind==='memory'||kind==='learned')clearInput()
  if(kind==='fall'||kind==='hurt'||kind==='checkpoint')showHearts()
+ if(kind==='hurt'){
+  game.classList.remove('impact');void game.offsetWidth;game.classList.add('impact')
+  setTimeout(()=>game.classList.remove('impact'),320)
+ }
  if(kind==='gameover'){tip();modal('gameover')}
  if(kind==='win'){
   state=game.dataset.state='ending';finish=0;tip()
@@ -353,7 +368,12 @@ function frame(ms){
    flex=cut.flex
    ;({cx,cy,h,cold,roll,yaw}=cut)
    cx-=5;cy+=9
-   pitch=.085+.049*cos(elapsed*.58)+.086*ease(44.5,duration,elapsed)
+   const proneShot=ease(62.8,63.4,elapsed)*(1-ease(65.8,66.8,elapsed))
+   cx-=.38*proneShot;h+=1.16*proneShot;cy-=.75*proneShot
+   pitch=.085+.049*cos(elapsed*.58)+.086*ease(44.5,duration,elapsed)+.42*proneShot
+   const pursuit=ease(66.6,67.92,elapsed)*(1-ease(68.8,69.58,elapsed))
+   cy+=.88*pursuit
+   h+=1.38*pursuit
    syncOpening(elapsed)
   }else if(state==='ending'){
    finish=Math.min(endTime,finish+raw)
@@ -437,7 +457,7 @@ function frame(ms){
   insects(state==='play'||state==='ending',p,dt)
   for(const a of [baby,ma,pa,stranger])if(a.root.visible){
    const {dir,motion,tilt,yaw}=a.root.userData.pose
-   animateLocal(a.root,dt,dir,motion,motion==='walk'?.062*(1+cos(2*p.stride)):0,tilt,yaw)
+   animateLocal(a.root,dt,dir,motion,motion==='walk'?.062*(1+cos(2*p.stride)):0,tilt,yaw,a.root.userData.pose.t??time)
   }
   contact=state==='film'?film.contact(elapsed):null
   const viewH=h*Math.max(1,(state==='title'?1.67:1.65)/ratio)
@@ -526,29 +546,20 @@ async function init(){
  }).toDataURL()+')'
  resize();addEventListener('resize',resize)
  const hosts=[baby.root,ma.root,pa.root,...insects.hosts,stranger.root]
- const loading=$('load'),bar=loading.querySelector('progress')
- function progress(text,n){
-  loading.firstElementChild.textContent=text
-  bar.max=13;bar.value=n
- }
- progress('Preparando os personagens…',0)
- await installParty(hosts,(n,total)=>progress('Personagens · '+n+' de '+total,n))
+ const loading=$('load')
+ await installParty(hosts,()=>{})
  checkAssets()
- progress('Pintando o bosque…',10)
  forest=await createForest(scene,platforms,baby)
  await Promise.all([readyTextures(),document.fonts.ready])
- progress('Preparando a cena…',11)
  change('title')
  if(render.getContext().isContextLost())throw Error('WebGL indisponível')
  await render.compileAsync(scene,camera)
  for(const host of hosts)host.traverse(m=>{
   if(m.isMesh&&m.material?.map)render.initTexture(m.material.map)
  })
- progress('Abrindo o bosque…',12)
- frame(performance.now())
  if(render.getContext().isContextLost())throw Error('WebGL indisponível')
- bar.value=13
  loading.hidden=true
+ frame(performance.now())
  await creditIntro
  await fade($('notice'),1,0,800)
  await paintMenu(game,credits,startMenuMusic)
@@ -561,7 +572,6 @@ init().catch(e=>{
  const panel=$('load')
  panel.hidden=false
  panel.firstElementChild.textContent='Não foi possível carregar o bosque.'
- panel.querySelector('progress').hidden=true
  $('retry').hidden=false
  $('retry').onclick=()=>location.reload()
 })

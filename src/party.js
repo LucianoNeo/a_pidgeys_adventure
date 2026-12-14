@@ -109,12 +109,17 @@ function expression(scene,id){
  const normal=eye.map
  const fear=id===16?[worriedEye(normal,false),worriedEye(normal,true)]:null
  return (t,p)=>{
-  const a=(t+id*1.731)%(3.6+.16*(id%5))
-  const blink=a<.155||a>2.15&&a<2.27&&sin(.62*t)>.7
-  const lids=blink?(a<.036||a>.119&&a<.155?1:2):0
+  const period=5.1+.31*(id%5)
+  const a=(t+id*1.731)%period
+  const pulse=(x,start,end)=>Math.max(0,Math.min(1,(x-start)/(end-start)))
+  const smooth=x=>x*x*(3-2*x)
+  const blinkAt=id===18?4.48:id===16?4.36:period-.27
+  const closure=smooth(pulse(a,blinkAt,blinkAt+.065))*(1-smooth(pulse(a,blinkAt+.165,blinkAt+.245)))
+  const blink=closure>.45
+  const lids=closure>.72?2:closure>.075?1:0
   let frame=0
   // Both eyes share the left UV tile. The right column reverses the eyelid.
-  if(id===16)frame=p.face==='pain'?4:p.face==='joy'?6:p.face==='fear'?0:lids===2?4:p.face==='tired'||lids===1?2:0
+  if(id===16)frame=p.face==='pain'?4:p.face==='joy'?6:p.face==='fear'?0:lids===2?4:lids===1?2:0
   // The adult iris is a separate mesh, only aligned to the fully open eye.
   if(id===17||id===18)frame=p.face==='pain'?4:p.face==='joy'?6:blink&&p.face!=='focus'?4:0
   if(id===13)frame=[0,1,4][lids]
@@ -133,29 +138,41 @@ function expression(scene,id){
 function birdPose(rot,id,p,t){
  const {stride=t*18,walk=0,flight=0,tilt=0,look=0,hurt=0,call=0}=p
  const w=walk,f=clamp(flight*1.62),step=sin(stride),baby=id===16
- const {bank=0,kick=0,brace=0,sweep=0,cry=0,glance=0,preen=0,stretch=0}=p
+ const {bank=0,kick=0,brace=0,sweep=0,cry=0,glance=0,preen=0,stretch=0,headLag=0}=p
  const {braceFeet=0,knee=0,tailLift=0}=p
+ const fold=clamp(p.spineFold||0),splay=clamp(p.wingSplay||0),impact=clamp(p.impact||0),prone=clamp(p.prone||0)
  const legFlight=p.idle!==undefined||p.shelter||knee?0:f*(1-braceFeet)
  const lean=-tilt+.09*w+.42*hurt+.035*sin(t*3.8)+.079*w*sin(2*stride)
- rot('Spine1',lean,.095*w*step,.125*w*cos(stride))
- rot('Head',-look*.81-.035*cos(t*3.45)-.08*call-.35*kick+.83*preen,.08*sin(t*1.64)-.2*bank+glance+1.55*preen,-.114*w*cos(stride+.43)-.18*kick+.33*preen)
+ rot('Hips',-.12*fold+.13*impact)
+ rot('Spine1',lean+.62*fold+.38*impact-.07*headLag+.22*prone,.095*w*step,.125*w*cos(stride)+.13*fold)
+ rot('Spine2',-.44*fold-.24*impact-.08*headLag-.12*prone,.045*w*step,.08*fold)
+ rot('Spine3',.2*fold+.11*impact,-.035*fold,-.055*fold-.08*prone)
+ rot('Neck',-.28*fold-.46*impact+.18*headLag-.19*prone)
+ rot('Head',-look*.81-.035*cos(t*3.45)-.08*call-.35*kick+.83*preen-.33*fold-.52*impact+.42*headLag-.33*prone,.08*sin(t*1.64)-.2*bank+glance+1.55*preen+.12*prone,-.114*w*cos(stride+.43)-.18*kick+.33*preen+.17*impact-.12*prone)
  rot('LowerBeak',.39*call+.51*cry)
- rot('Jaw',.43*call+.45*cry)
- rot('Tail1',.17+.088*sin(t*3.7)+.19*w*step-.32*f,.13*w*cos(stride))
- rot('Tail2',.074*sin(t*4.5))
+ rot('Jaw',.43*call+.45*cry+.26*prone)
+ rot('Tail1',.17+.088*sin(t*3.7)+.19*w*step-.32*f+.64*tailLift+.26*impact,.13*w*cos(stride))
+ rot('Tail2',.074*sin(t*4.5)+.25*tailLift-.2*fold)
+ if(id===18)for(const strand of ['HairC','LHairA','RHairA','LHairB','RHairB']){
+  for(let i=2;i<=6;i++)rot(strand+i,prone*(i<4?-.19:-.065))
+ }
  rot('Hair',.08*sin(t*5.8))
  for(const side of ['L','R']){
   const s=side==='L'?1:-1
   const a=s*step*w,lift=Math.max(0,s*cos(stride))*w
-  rot(side+'Thigh',-.56*a-.31*braceFeet-.39*knee+.45*legFlight-.38*lift+kick*(s*.56-.76))
-  rot(side+'Leg',.12*braceFeet+.73*knee+.57*lift+.63*legFlight-.65*kick)
-  rot(side+'Foot',.19*braceFeet-.34*knee+.54*a-.46*lift-.32*legFlight)
+  rot(side+'Thigh',-.56*a-.31*braceFeet-.39*knee+.45*legFlight-.38*lift+kick*(s*.56-.76)-.23*fold+.16*impact+.25*prone,0,s*.12*prone)
+  rot(side+'Leg',.12*braceFeet+.73*knee+.57*lift+.63*legFlight-.65*kick+.17*fold-.2*prone,0,-s*.06*prone)
+  rot(side+'Foot',.19*braceFeet-.34*knee+.54*a-.46*lift-.32*legFlight-.21*impact+.08*prone,0,s*.12*prone)
   const flap=p.gustFlap??(stretch?(.72+.16*sin(t*6))*stretch:sin(t*(baby?19:13)+s*bank)*(1-brace)),open=1-f
   rot(side+'Feeler1',.064*a+.18*preen,s*.036*w,s*(.026*sin(4*t)+.055*a))
   const droop=clamp(hurt)*(side==='R'?.77:.24)
-  rot.shorten(side+'Arm',1-.19*open)
-  rot.shorten(side+'ForeArm',1-.24*open)
-  rot(side+'Arm',-.42*open,s*(open*.88+.18+brace*.85+.71*(p.thrust||0))-sweep*.75,s*(open*(-.26+.054*sin(t*4.6)+.125*a)+f*(.18+.96*flap)-droop+.42*kick)+.58*sweep)
+
+  rot(side+'Shoulder',0,0,0)
+  rot.shorten(side+'Arm',1-.19*open*(1-prone))
+  rot.shorten(side+'ForeArm',1-.24*open*(1-prone))
+  const armY=s*(open*.88+.18+brace*.85+.71*(p.thrust||0)+.34*splay)*(1-prone)
+  const armZ=s*(open*(-.26+.054*sin(t*4.6)+.125*a)+f*(.18+.96*flap)-droop+.42*kick+.57*splay)*(1-prone)
+  rot(side+'Arm',(-.42*open+.23*splay+.24*prone)*(1-prone),armY-sweep*.75,armZ+.58*sweep)
   if(p.hug){
    const fold=p.hug
    rot(side+'Arm',-.42-.27*fold,s*(1.06-1.54*fold),s*(-.26+.17*fold))
@@ -175,8 +192,10 @@ function birdPose(rot,id,p,t){
    rot('RHand',0,.15,.54*p.shelter)
    continue
   }
-  rot(side+'ForeArm',-.29*open,s*(open*.54+.49*(p.thrust||0)),s*(-.23*open+.22*f*sin(t*13-.45)))
-  rot(side+'Hand',-.44*open,s*.24*open,s*(.04*open+.34*f*cos(t*13)))
+  const forearmY=s*(open*.54+.49*(p.thrust||0)+.23*splay)*(1-prone)
+  const handY=s*(.24*open+.1*splay)*(1-prone)
+  rot(side+'ForeArm',(-.29*open-.12*splay-.22*prone)*(1-prone),forearmY,s*(-.23*open+.22*f*sin(t*13-.45)+.31*splay)*(1-prone))
+  rot(side+'Hand',(-.44*open-.14*prone)*(1-prone),handY,s*(.04*open+.34*f*cos(t*13)+.24*splay)*(1-prone))
   rot(side+'HairA1',-.063*cos(t*5),s*.047*sin(t*4))
  }
 }
@@ -239,19 +258,27 @@ async function attach(host,id,data){
    mat.metalness=0;mat.roughness=1;mat.side=T.DoubleSide
    if(mat.map)mat.map.anisotropy=4
    const detail=/Eye|Iris|#59/.test(mat.name)
-   // The family keeps the GLB albedo, canopy light and story injuries.
-   const insect=id>=10&&id<=15
-   const brush=insect&&!detail?({10:4,11:1.2,12:.8,13:4,14:1.4,15:.42})[id]:0
-   paintSurface(mat,brush,detail?null:damage,insect)
+   // Keep the original GLB textures under the canopy lighting.
+   paintSurface(mat,0,detail?null:damage)
    if(mat.transparent){mat.depthWrite=false;mat.alphaTest=.06}
   }
  })
  const rot=skeleton(scene)
  const face=expression(scene,id)
- let wings
+ let wings,wingMesh
  if([16,17,18].includes(id))scene.traverse(m=>{
-  if(m.isSkinnedMesh&&m.material.name===(id===16?'Body00':'BodyB01'))wings=wingSwitch(m,id)
+  if(m.isSkinnedMesh&&m.material.name===(id===16?'Body00':'BodyB01')){wingMesh=m;wings=wingSwitch(m,id)}
  })
+ const torsoVertices=[]
+ if(wingMesh){
+  const {skinIndex,skinWeight}=wingMesh.geometry.attributes
+  const names=wingMesh.skeleton.bones.map(b=>b.name.replace(/^\d+[_ ]*/,''))
+  for(let i=0;i<skinIndex.count;i++){
+   let torsoWeight=0
+   for(let j=0;j<4;j++)if(/^(Hips|Spine[123]|Neck|Head|Jaw|Tail[12]|[LR](Thigh|Leg|Foot|Toe.*))$/.test(names[skinIndex.getComponent(i,j)]))torsoWeight+=skinWeight.getComponent(i,j)
+   if(torsoWeight>.48)torsoVertices.push(i)
+  }
+ }
  if(id===717)silhouette(rot,0)
  else if(id>=16)birdPose(rot,id,{},0)
  else bugs(rot,id,0)
@@ -271,6 +298,12 @@ async function attach(host,id,data){
  for(const g of host.children)if(!g.userData.keep)g.visible=false
  host.add(root)
  host.userData.dex=id
+ host.userData.modelRoot=root
+ host.userData.modelAnchor=anchor
+ host.userData.modelAnchorBaseY=-origin.y*scale
+ host.userData.modelAnchorCenterY=-((box.min.y+box.max.y)*.5)*scale
+ host.userData.skinMesh=wingMesh
+ host.userData.torsoVertices=torsoVertices
  host.userData.bone=name=>root.visible?rot.bone(name):null
  host.userData.rig=(dt,dir,yaw,t)=>{
   let p=host.userData.pose||{}
@@ -287,7 +320,7 @@ async function attach(host,id,data){
   if(damage)damage.value=p.injury??0
   host.userData.eye=face(p.t??t,p)
   if(wings){
-   host.userData.open=p.flight>.12
+   host.userData.open=p.flight>.12||(p.wingSplay||0)>.2
    wings(host.userData.open)
   }
   if(id===717){

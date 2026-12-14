@@ -40,7 +40,7 @@ const shots=[
  [20.63,-.53,2.48,3.76,.04,-.025],[21.4,-1.24,1.29,4.7,-.041,0],
  [21.4,.75,1.28,3.64,0,-.04],[22.54,1.03,1.55,3.86,-.02,.061],
  [22.86,1.09,1.46,3.44,-.028,.08],[24.1,2.71,2.95,5.56,.044,-.028],[26.66,6.24,5.46,6.42,.027,.0],
- [26.66,-1.91,.88,3.03,-.018,.072],[27.48,-1.72,.96,2.98,0,.09],[28.15,-.87,1.01,3.91,0,.036],
+ [26.66,-2,.48,3.65,-.018,.55],[27.48,-2.03,.55,3.85,0,.58],[30.75,-1.55,.45,3.45,0,.48],
  [30.75,2.08,1.09,5.13,.041,-.02],
  [30.75,.1,.79,3.4,0,-.109],[34.48,.04,.69,1.95,0,.061],
  [36.44,.24,.85,2.51,0,.052],[39.6,.97,1.03,5.2,0,0]
@@ -51,7 +51,8 @@ const father=[
  [17.43,-1.59,1.25,-.44],[18,-1.78,1.85,.41],[18.96,.09,2.58,.04],
  [19.5,-.82,2.95,.44],[20.1,-1.36,2.01,.22],[20.63,-.91,1.71,-.08],
  [20.81,-1.39,1.82,.55],[21.11,-1.84,1.21,-.18],[21.36,-2.02,.026,-.68],[21.53,-2.18,.18,-.38],[21.83,-2.23,.04,-.17],
- [26.82,-2,.04,-.17],[28,-1.16,.08,-.08],[28.82,.5,1.16,.14],[29.32,1.99,.75,-.11],[30.73,7.41,-1.48,-.29]
+ [26.82,-2,.04,-.17],[29.32,-2,.04,-.17],[29.63,-1.66,.49,.03],
+ [30.25,.5,1.16,.14],[30.75,1.99,.75,-.11],[31.72,7.41,-1.48,-.29]
 ]
 const intruder=[
  [12.53,7.6,4.2,-1.6,-.1],[14.65,-.27,3.04,-1,-.09],[15.67,-5.8,4.11,-1,.16],
@@ -63,6 +64,8 @@ const intruder=[
 const strikes=[[17.08,-.34,2.91],[18.96,.55,3.42],[20.63,-.58,2.49],[22.54,1,1.5]]
 export function createFilm(scene,baby,ma,pa,stranger){
  const fx=group(scene),battle=createBattle(fx,track)
+ const fallenBounds=new T.Box3(),fallenParent=new T.Vector3(),fallenPoint=new T.Vector3()
+ const fallenVertexCache=new WeakMap()
  const caption=document.getElementById('line'),curtain=document.getElementById('curtain')
  const accent=halo(fx,0xfff6b6,0,0,2.38,1,1)
  const debris=Array.from({length:19},(_,i)=>oval(fx,['#fee9af','#fff6e7','#7995d3'][i%3],0,0,1.9,.13,.036,.011))
@@ -71,13 +74,15 @@ export function createFilm(scene,baby,ma,pa,stranger){
  orchardFruit(berries)
  const leaves=Array.from({length:14},(_,i)=>leaf(fx,i,.35))
  function actor(model,t,x,y,z,size,...pose){
+  if(model.root.userData.modelAnchor)
+   model.root.userData.modelAnchor.position.y=model.root.userData.modelAnchorBaseY
   model.root.position.set(x,y,z);model.root.scale.setScalar(size);model.pose(t,...pose)
  }
  function draw(elapsed){
   const now=storyTime(elapsed)
   const clock=choreography(now)
   const t=clock<17.65?clock:clock<25.65?17.65:clock-8
-  pa.root.rotation.z=0
+  pa.root.rotation.set(0,0,0)
   fx.visible=true
   const cue=cues.find(([a,b])=>a<=now&&now<=b)
   const text=cue?.[2]||''
@@ -92,33 +97,125 @@ export function createFilm(scene,baby,ma,pa,stranger){
   const shock=ease(20.62,20.72,t)*(1-ease(20.85,21.23,t))
   const crash=ease(21.31,21.38,t)*(1-ease(21.41,21.69,t))
   const [px,py,tilt]=track(t,father),injury=ease(20.62,20.83,t)
+  const fatherBlink=t===17.65?58.001:undefined
   const spread=ease(15.61,16.31,t)-ease(20.63,21.39,t)+.72*ease(27.82,28.54,t)
   const pc=1-.73*ease(27.21,28.1,t)
-  pa.root.visible=t<30.72
+  pa.root.visible=t<31.72
   actor(pa,t,px,py, .89*ease(27.3,28.21,t),1.19,1,spread,.73*(ease(26.8,27.22,t)-ease(28,28.4,t)),tilt,
    -.26+.61*danger-.42*spread,injury*pc,.49+.13*sin(t*1.72))
   Object.assign(pa.root.userData.pose,{
+   t:fatherBlink??t,
    injury,face:shock+crash>.12||t>21.58&&t<26.94?'pain':injury?'tired':danger?'focus':null,
    bank:.83*shock+.42*crash+.19*injury*pc,kick:shock,cry:.8*shock+.57*crash,
    sweep:ease(18.74,18.97,t)-ease(18.97,19.2,t)
   })
   // Continue the roll from the aerial shot, with the breast supported by the bough.
-  function fallen(roll,height,x,weight){
+  function fallen(roll,groundY,x,weight,age=now-59.28,progress=1,heading=1.19,startY=groundY,kinematic=false){
    const root=pa.root
-   root.rotation.z=-roll
-   root.position.x=x-1.03*sin(roll)
-   root.position.y=height-1.03*cos(roll)
-   Object.assign(root.userData.pose,{tilt:.08*weight,bank:.13*weight,cry:0,kick:0,
-    hurt:.14*weight,injury:1,look:.62*weight+.35*(1-weight),flight:0,
-    face:weight>.72?'pain':'tired',heading:1.19*weight+(Math.PI/2-.49-.13*sin(t*1.72))*(1-weight)})
+   const pose=root.userData.pose
+   const after=Math.max(0,age)
+   const impact=age<0?0:Math.exp(-after*8.5)
+   const compression=age<0?0:Math.exp(-after*13)
+   const recoil=age<0?0:sin(after*18)*Math.exp(-after*4.2)
+   const settle=age<0?0:ease(.04,.67,after)
+   const breath=age<.38?0:Math.sin(after*3.2)*.012*(1-ease(3.6,5.2,after))
+   const bank=roll+.15*impact-.055*ease(.22,.9,after)
+   const blend=T.MathUtils.clamp(weight,0,1)
+   const previousY=root.position.y
+   const modelAnchor=root.userData.modelAnchor
+   if(modelAnchor)
+    modelAnchor.position.y=T.MathUtils.lerp(root.userData.modelAnchorBaseY,root.userData.modelAnchorCenterY,blend)
+   root.position.x=T.MathUtils.lerp(root.position.x,x,blend)
+   root.position.z=T.MathUtils.lerp(root.position.z,0,blend)
+   root.position.y=0
+   root.rotation.set(0,0,-.04*blend,'YXZ')
+   const poseTarget={
+    bank:0,tilt:-.73-.08*impact+.04*recoil,
+    impact,prone:1,headLag:.42*impact-.24*settle+recoil,
+    spineFold:.38+.44*impact-.12*settle,
+    wingSplay:1,
+    brace:.82*impact+.05*(1-settle),
+    braceFeet:.68*impact+.025*(1-settle),
+    knee:.62*impact-.09*settle,
+    tailLift:.44*impact-.025*settle,
+    cry:.86*impact*(1-ease(.12,.38,after)),
+    kick:.43*compression+.17*impact,
+    hurt:.28*impact+.1*(1-settle),
+    flight:age<0?.2*(1-progress):.04*(1-settle),
+    look:0,
+    injury:1,
+    heading:.92
+   }
+   for(const [key,value] of Object.entries(poseTarget))
+    pose[key]=T.MathUtils.lerp(pose[key]||0,value,blend)
+   pose.face=impact>.2?'pain':blend>.25?'pain':'tired'
+   const baseScale=root.scale.x
+   root.scale.x=T.MathUtils.lerp(root.scale.x,baseScale*(1+.045*impact),blend)
+   root.scale.y=T.MathUtils.lerp(root.scale.y,baseScale*(1-.2*impact+.045*compression),blend)
+   root.scale.z=T.MathUtils.lerp(root.scale.z,baseScale*(1+.045*impact),blend)
+   if(age>3&&t<30.25){
+    const ready=ease(27.41,27.91,t)
+    const press=ease(28.08,28.83,t)
+    const dip=ease(28.9,29.29,t)-ease(29.29,29.58,t)
+    const release=ease(29.32,30.25,t)
+    pose.face=ready>.55?'tired':'pain'
+    pose.heading=T.MathUtils.lerp(.92,Math.PI/2-(pose.yaw??.49),1-blend)
+    pose.headLag-=ready*blend*.48
+    pose.knee+=.74*(ease(27.94,28.45,t)-press)+.62*dip
+    pose.tilt-=.15*dip
+    pose.flight=T.MathUtils.lerp(press*.85,pose.flight,release)
+    pose.gustFlap=T.MathUtils.lerp(-.38+.3*press+1.04*ease(28.92,29.32,t)-1.95*ease(29.32,29.65,t),sin(t*13),release)
+   }
+   root.userData.rig?.(0,pose.dir??1,pose.yaw??.51,pose.t??now)
+   root.updateMatrixWorld(true)
+   let bottom=0
+   const modelRoot=root.userData.modelRoot
+   if(modelRoot){
+    const skinMesh=root.userData.skinMesh
+    if(skinMesh){
+     const geometry=skinMesh.geometry,index=geometry.index,positions=geometry.getAttribute('position')
+     fallenBounds.makeEmpty()
+     const torsoVertices=root.userData.torsoVertices
+     if(torsoVertices?.length){
+      for(const vertex of torsoVertices){
+       skinMesh.getVertexPosition(vertex,fallenPoint)
+       fallenBounds.expandByPoint(fallenPoint.applyMatrix4(skinMesh.matrixWorld))
+      }
+     }else{
+      const total=index?.count??positions.count,start=Math.max(0,geometry.drawRange.start||0)
+      const end=Math.min(total,start+(Number.isFinite(geometry.drawRange.count)?geometry.drawRange.count:total))
+      let cache=fallenVertexCache.get(skinMesh)
+      if(!cache){cache=new Map();fallenVertexCache.set(skinMesh,cache)}
+      const key=start+':'+end
+      let vertices=cache.get(key)
+      if(!vertices){
+       const unique=new Set()
+       for(let i=start;i<end;i++)unique.add(index?index.getX(i):i)
+       vertices=[...unique];cache.set(key,vertices)
+      }
+      for(const vertex of vertices){
+       skinMesh.getVertexPosition(vertex,fallenPoint)
+       fallenBounds.expandByPoint(fallenPoint.applyMatrix4(skinMesh.matrixWorld))
+      }
+     }
+    }else fallenBounds.setFromObject(modelRoot,true)
+    root.parent?.getWorldPosition(fallenParent)
+    bottom=fallenBounds.min.y-fallenParent.y
+   }else bottom=-.68*Math.abs(sin(bank))
+   const targetY=groundY-bottom+.005*blend
+   const fallProgress=clamp(progress)
+   const bounce=age<0?0:Math.max(0,sin(after*15))*Math.exp(-after*4.2)*.065
+   const physicalY=age<0?Math.max(targetY,startY+(targetY-startY)*fallProgress*fallProgress):targetY+bounce
+   root.position.y=age>3?T.MathUtils.lerp(Math.max(targetY,.026+root.userData.modelAnchorBaseY-modelAnchor.position.y-.48*blend),previousY,ease(29.32,29.62,t)):kinematic?physicalY:T.MathUtils.lerp(previousY,physicalY,blend)
   }
-  if(t>=21.36&&t<28.04){
-   const rise=ease(27.15,28.04,t)
+  if(t>=21.36&&t<30.25){
+   const rise=ease(27.96,29.24,t)
    const age=now-59.28
-   const rebound=.14*Math.max(0,sin(age*11))*Math.exp(-age*4.8)
-   const breathing=.025*sin(4*age)
-   const roll=(1.01+.08*sin(age*12)*Math.exp(-age*4)-.14*ease(26.78,27.17,t))*(1-rise)
-   fallen(roll,(.69+breathing+rebound)*(1-rise)+(1.03+py)*rise,px,1-rise)
+   const roll=(1.49+.045*sin(age*10)*Math.exp(-age*3)-.07*ease(26.78,27.17,t))*(1-rise)
+   const launch=ease(29.32,30.25,t)
+   pa.root.position.z*=launch
+   fallen(roll,.026,px-.35,1-rise,age,1-rise,1.19,Math.max(.026,py))
+
   }
   const protect=ease(14.23,15.6,t)-ease(20.83,21.85,t)
   const mx=1.22+7.1*carry-.28*protect-.13*sin(t*1.56)*(1-danger)-.12*swing
@@ -150,7 +247,7 @@ export function createFilm(scene,baby,ma,pa,stranger){
    sweep:ease(20.44,20.63,t)-ease(20.63,20.88,t)
   })
   const duck=ease(16,16.62,t)-ease(23.04,24,t)
-  actor(baby,t,-.32*(1-ease(23,25,t)),.036+(song===11.02?.086*call:0),.27,.81,1,.55*ease(22,23,t)*(1-ease(24,25,t)),0,-.14*duck,
+  actor(baby,t,-.32*(1-ease(23,25,t))+.55*ease(26.15,26.5,t),.036+(song===11.02?.086*call:0),.27,.81,1,.55*ease(22,23,t)*(1-ease(24,25,t)),0,-.14*duck,
    .19+.32*danger+.23*call-.58*(ease(28.5,30.9,t)-ease(34.3,34.85,t)),.63*duck,.56+.19*sin(t*1.07),0,song===11.02?call:0)
   baby.root.scale.y*=1-.21*duck
   Object.assign(baby.root.userData.pose,{
@@ -247,16 +344,12 @@ export function createFilm(scene,baby,ma,pa,stranger){
    const shot=battle.draw(clock,pa,stranger)
    if(clock>22.04){
     const fall=clamp((clock-22.04)/1.32)
-    const roll=ease(.05,.94,fall)
-    const x=-3.56+1.54*fall
-    const height=4.37-.78*fall-2.90*fall*fall
-    if(roll>0){
-     const old={...pa.root.userData.pose}
-     fallen(1.01*roll,height,x,1)
-     for(const key of ['tilt','bank','flight','kick','cry','look','hurt']){
-      pa.root.userData.pose[key]=T.MathUtils.lerp(old[key]||0,pa.root.userData.pose[key],roll)
-     }
-    }
+    const roll=1.51*ease(.1,.96,fall)
+    const x=-3.56+1.54*ease(0,1,fall)
+    const impactAge=clock-23.36
+    if(fall>0)fallen(roll,.026,x,fall,impactAge,fall,.35+.29*ease(19.12,21.14,clock),3.34,true)
+    const thud=Math.max(0,impactAge)
+    shot.flex+=(impactAge<0?0:.035*Math.sin(thud*45)*Math.exp(-thud*7))
    }
    return shot
   }

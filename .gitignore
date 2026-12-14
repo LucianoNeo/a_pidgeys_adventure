@@ -27,6 +27,7 @@ producao/
 !/models/assets-main/models/opt/regular/18.glb
 !/models/assets-main/models/opt/regular/717.glb
 /arte/*
+!/arte/pidgey-loading.gif
 /som/*
 !/arte/cachoeira.png
 !/arte/casca.png

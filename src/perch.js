@@ -1,7 +1,7 @@
 import {paintedTexture} from './assets.js'
 import {paintSurface} from './paint.js'
 import * as T from "three"
-import {clamp,sin,cos} from "./models.js"
+import {clamp,sin,cos,canvas,tex} from "./models.js"
 
 import soilImage from '../arte/solo.png'
 export const soil=paintedTexture(soilImage)
@@ -53,34 +53,101 @@ export function perch(parent,map,width,dir,clearance=0){
  platform.receiveShadow=true
  turfPlants(parent,width,clearance)
 }
-export function turfPlants(parent,width,clearance=0){
- // Clumps of bent grass, sprouts and petals along the lip, behind the footpath.
- const blade=[],inks=[]
- function tri(a,b,c,shade){
-  blade.push(...a,...b,...c)
-  inks.push(...shade.clone().multiplyScalar(.43).toArray(),...shade.toArray(),...shade.clone().multiplyScalar(.72).toArray())
+const grassArt=tex(canvas(128,160,c=>{
+ c.clearRect(0,0,128,160)
+ const g=c.createLinearGradient(0,18,0,150)
+ g.addColorStop(0,'#c5bf69');g.addColorStop(.26,'#a8ad49');g.addColorStop(.7,'#66843d');g.addColorStop(1,'#35573a')
+ c.beginPath();c.moveTo(64,151);c.bezierCurveTo(50,116,48,81,65,14);c.bezierCurveTo(66,74,86,112,64,151);c.closePath();c.fillStyle=g;c.fill()
+ c.save();c.clip()
+ for(let i=0;i<110;i++){
+  const x=40+(i*47%49),y=25+(i*31%122)
+  c.strokeStyle=i%3?'#e7dc8b23':'#294f3829';c.lineWidth=.5+(i%4)*.34
+  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(64+(x-64)*.22,y+7,64+(x-64)*.45,Math.min(153,y+19));c.stroke()
  }
- const rand=()=>{const f=sin((blade.length+1)*1.123+width*32)*417.364;return f-Math.floor(f)}
- for(let i=0;i<width*48;i++){
-  const x=((clearance?(.5+.5*sin(i*73.42)):rand())-.5)*(width*.82),z=i%4?-.64:.58
-  if(Math.abs(x)<clearance)continue
-  const size=z<0?.12+.19*Math.abs(sin(x*6.71)):.125
-  for(let k=-2;k<=2;k++){
-   const c=new T.Color(['#7aaa32','#c6ce44','#ebdb5a','#8cab35'][(i+k+4)%4])
-   const end=[x+k*.056,size*(.46+rand()),z+.09*sin(i)]
-   tri([x-.019,-.073,z],end,[x+.019,-.073,z],c)
-   if(k===0&&i%8===0){
-    for(let m=0;m<5;m++){
-     const a=m*Math.PI*.4,r=.069
-     tri(end,[x+r*cos(a),end[1]+r*sin(a),end[2]+.027],[x+r*cos(a+.91),end[1]+r*sin(a+.91),end[2]+.018],new T.Color(i%3?'#fff5ca':'#ff9945'))
-    }
+ c.strokeStyle='#f2df8b88';c.lineWidth=1.2;c.beginPath();c.moveTo(64,146);c.quadraticCurveTo(59,83,65,27);c.stroke()
+ c.restore()
+}))
+const bloomArt=tex(canvas(128,128,c=>{
+ c.clearRect(0,0,128,128)
+ const petals=['#fff4d0','#f8e9bf','#f4d8ad','#fff7de','#f4e3bb']
+ for(let i=0;i<5;i++){
+  const a=i*Math.PI*2/5-.5,x=64+25*Math.cos(a),y=64+25*Math.sin(a)
+  c.save();c.translate(x,y);c.rotate(a+Math.PI/2)
+  const g=c.createRadialGradient(-3,-12,2,0,0,24)
+  g.addColorStop(0,'#fffdf0');g.addColorStop(.48,petals[i]);g.addColorStop(1,'#d6b97f')
+  c.beginPath();c.ellipse(0,-10,12,19,.03,0,Math.PI*2);c.fillStyle=g;c.fill()
+  c.strokeStyle='#fff9e360';c.lineWidth=1;c.beginPath();c.moveTo(0,-24);c.quadraticCurveTo(2,-12,0,-3);c.stroke()
+  c.restore()
+ }
+ const center=c.createRadialGradient(60,59,1,64,64,12)
+ center.addColorStop(0,'#f8df89');center.addColorStop(.7,'#d99b43');center.addColorStop(1,'#986543')
+ c.beginPath();c.arc(64,64,10,0,Math.PI*2);c.fillStyle=center;c.fill()
+ for(let i=0;i<18;i++){
+  const a=i*2.4,r=3+(i*13%7)
+  c.fillStyle=i%2?'#fff0b7':'#9d683a';c.globalAlpha=.42
+  c.beginPath();c.arc(64+r*Math.cos(a),64+r*Math.sin(a),.8+(i%3)*.25,0,Math.PI*2);c.fill()
+ }
+ c.globalAlpha=1
+}))
+const grassMat=new T.MeshLambertMaterial({map:grassArt,vertexColors:true,transparent:true,alphaTest:.035,side:T.DoubleSide})
+const bloomMat=new T.MeshLambertMaterial({map:bloomArt,vertexColors:true,transparent:true,alphaTest:.025,side:T.DoubleSide,depthWrite:false})
+paintSurface(grassMat,.72)
+paintSurface(bloomMat,.2)
+function turfPlants(parent,width,clearance=0){
+ let seed=Math.round((width+clearance)*8173)+91
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const positions=[],uvs=[],colors=[],indices=[]
+ const flowers=[],flowerUv=[],flowerColor=[],flowerIndices=[]
+ const addBlade=(x,y,z,h,w,lean,tint)=>{
+  const base=positions.length/3,rows=6
+  for(let j=0;j<=rows;j++){
+   const v=j/rows,shape=Math.pow(Math.sin(Math.PI*(.055+.945*v)),.72),cx=x+lean*v,cz=z+.035*Math.sin(v*Math.PI)
+   for(let side=0;side<2;side++){
+    const u=side,px=cx+(u-.5)*w*shape,py=y+h*v
+    positions.push(px,py,cz);uvs.push(u,v)
+    const shade=(1-.20*v)*(tint||1);colors.push(shade,shade*.99,shade*.85)
    }
   }
+  for(let j=0;j<rows;j++){
+   const a=base+j*2,b=a+2
+   indices.push(a,a+1,b,a+1,b+1,b)
+  }
  }
- const tuft=new T.BufferGeometry()
- tuft.setAttribute('position',new T.Float32BufferAttribute(blade,3))
- tuft.setAttribute('color',new T.Float32BufferAttribute(inks,3))
- const grass=new T.Mesh(tuft,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
- parent.add(grass)
+ const bladeCount=Math.max(12,Math.round(width*8))
+ for(let i=0;i<bladeCount;i++){
+  const x=(rand()-.5)*width*.82,z=i%3===0?.52:-.48
+  if(clearance&&Math.abs(x)<clearance*.45)continue
+  const cluster=2+(i%4===0?1:0)
+  for(let k=0;k<cluster;k++){
+   const sign=k%2?1:-1,spread=(rand()-.5)*.17
+   addBlade(x+spread,-.075,z+(rand()-.5)*.14,.17+rand()*.23,.048+rand()*.045,
+    sign*(.055+rand()*.11),.78+rand()*.29)
+  }
+ }
+ const flowerCount=Math.max(2,Math.round(width*1.45))
+ for(let i=0;i<flowerCount;i++){
+  const x=(rand()-.5)*width*.76
+  if(clearance&&Math.abs(x)<clearance*.48)continue
+  const y=-.025+rand()*.025,z=.59+(rand()-.5)*.08,s=.105+rand()*.07
+  const base=flowers.length/3
+  flowers.push(x-s,y,z, x+s,y,z, x+s,y+2*s,z, x-s,y+2*s,z)
+  flowerUv.push(0,0,1,0,1,1,0,1)
+  const shade=.88+rand()*.15
+  for(let j=0;j<4;j++)flowerColor.push(shade,shade*.97,shade*.87)
+  flowerIndices.push(base,base+1,base+2,base,base+2,base+3)
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geometry.setIndex(indices);geometry.computeVertexNormals()
+ const grass=new T.Mesh(geometry,grassMat);grass.frustumCulled=false;parent.add(grass)
+ const petalGeometry=new T.BufferGeometry()
+ petalGeometry.setAttribute('position',new T.Float32BufferAttribute(flowers,3))
+ petalGeometry.setAttribute('uv',new T.Float32BufferAttribute(flowerUv,2))
+ petalGeometry.setAttribute('color',new T.Float32BufferAttribute(flowerColor,3))
+ petalGeometry.setIndex(flowerIndices);petalGeometry.computeVertexNormals()
+ const blooms=new T.Mesh(petalGeometry,bloomMat);blooms.frustumCulled=false;parent.add(blooms)
+ return {grass,blooms}
 }
 
