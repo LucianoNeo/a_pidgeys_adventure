@@ -6,6 +6,7 @@ Atualizado em 14/12/2026.
 
 - A v0.0.1 está pronta. A abertura foi aprovada e deve permanecer como está até novo pedido.
 - A tela inicial mostra a versão no canto inferior direito. O build lê o valor de `package.json`.
+- Cada push na `main` aciona `.github/workflows/pages.yml` para compilar e publicar o HTML no GitHub Pages.
 - `src/film.js` reajusta a câmera e o ritmo da queda, do impacto e da retomada do voo
   do pai. O contato com o chão passa a usar a geometria do modelo na pose atual.
 - `src/party.js` ajusta as piscadas e a postura do corpo e das asas durante o impacto,
