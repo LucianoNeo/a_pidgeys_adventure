@@ -74,6 +74,12 @@ vec3 worn(vec3 color,vec3 p){
  #endif
  return mix(color,marked,injury*(1.-smoothstep(-.035,.09,p.x)));
 }`
+// Reuse the forest's cool shadows and sunlit foliage on the terrain only.
+export function paintTerrain(material,scale, moss=false){
+ material.defines={...material.defines,FOREST_WOOD:1}
+ if(moss)material.defines.FOREST_MOSS=1
+ paintSurface(material,scale)
+}
 export function paintSurface(m,scale=0,damage=null,insect=false){
  if(!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial)return
  const painted=scale>0||m.isMeshLambertMaterial
@@ -93,6 +99,17 @@ export function paintSurface(m,scale=0,damage=null,insect=false){
   shader.fragmentShader=vertex+lightField+'uniform sampler2D pigmentMap; uniform float brushScale;\n'+shader.fragmentShader
    .replace('#include <lights_fragment_begin>',`
      float gap=canopy(grovePos);
+     #ifdef FOREST_WOOD
+      float value=dot(diffuseColor.rgb,vec3(.213,.715,.072));
+      #ifdef FOREST_MOSS
+       vec3 moss=mix(vec3(.024,.105,.095),vec3(.22,.44,.155),smoothstep(.015,.24,value));
+       moss=mix(moss,vec3(.82,.91,.36),smoothstep(.19,.6,value));
+       diffuseColor.rgb=mix(diffuseColor.rgb,moss,.8);
+      #else
+       vec3 bark=vec3(.012,.048,.061)+value*vec3(.68,1.09,1.16);
+       diffuseColor.rgb=mix(diffuseColor.rgb,bark,.71-.36*smoothstep(.16,.46,value));
+      #endif
+     #endif
      ${T.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight,','directLight.color *= mix(.33,1.12,gap); RE_Direct( directLight,')}`)
    .replace('#include <opaque_fragment>',`
      ${painted?`

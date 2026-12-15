@@ -3,7 +3,7 @@ import {leaf,paintedNest as nest,sprig,mossTuft} from './botany.js'
 import creek from '../arte/riacho.png'
 import {crossing} from './creek.js'
 import {player as hero,crown,bank,fragile,fork,bankSupports} from './logic.js'
-import {paintSurface,sunbeams} from './paint.js'
+import {paintTerrain,sunbeams} from './paint.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {group,mesh,oval,paint,strand,canvas,tex,sin,cos,PI,clamp} from './models.js'
@@ -113,8 +113,8 @@ export async function createForest(scene,platforms,baby){
   const f=plane(p,basic({map:leaves,alphaTest:.28,color:tint,side:T.DoubleSide}),x,y,z,w,w*2/3)
   f.scale.x=flip;return f
  }
- const barkMat=new T.MeshLambertMaterial({map:bark,color:0xdaad86})
- paintSurface(barkMat,.32)
+ const barkMat=new T.MeshLambertMaterial({map:bark,color:0xb5d6d3})
+ paintTerrain(barkMat,.32)
  const high=group(level,-5,9,0)
  const cradle=group(high,-.42,0,0)
  cradle.scale.z=2.85
@@ -131,6 +131,8 @@ export async function createForest(scene,platforms,baby){
  rind.userData.vertical=true
  const ravine=new T.MeshLambertMaterial({map:rind,color:0x86bab4})
  const bough=new T.MeshLambertMaterial({map:rind,color:0xd8dbba})
+ paintTerrain(ravine,.24)
+ paintTerrain(bough,.32)
  const support=(x,tip)=>{
   const trunkX=x<81?72:x>88?96:84
   const root=trunkX-x

@@ -3,7 +3,7 @@ import {soil} from './perch.js'
 import * as T from 'three'
 import {group,mesh,oval,strand,canvas,tex,sin,cos,clamp,ease} from './models.js'
 import {player as p,platforms,crown,fragile,log,fork,water,bank,last,bankSpacing,bankMounds} from './logic.js'
-import {paintSurface} from './paint.js'
+import {paintSurface,paintTerrain} from './paint.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Project the same painting across the entire bank, independent of mound size.
@@ -77,7 +77,8 @@ function riverBank(l,a,right,bark){
  const dir=right?1:-1
  const earth=new T.MeshLambertMaterial({map:stoneMap,color:0x5a5641})
  const turf=new T.MeshLambertMaterial({map:soil,color:0xf5f2df})
- paintSurface(earth,.6)
+ paintTerrain(earth,.6)
+ paintTerrain(turf,.28,true)
  for(let j=0;j<bankMounds;j++){
   const x=dir*j*bankSpacing
   const mound=oval(l,earth,x,-1.36,-.6,a.w*.51,1.22,2.39)

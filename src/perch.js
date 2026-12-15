@@ -1,5 +1,5 @@
 import {paintedTexture} from './assets.js'
-import {paintSurface} from './paint.js'
+import {paintSurface,paintTerrain} from './paint.js'
 import * as T from "three"
 import {clamp,sin,cos,canvas,tex} from "./models.js"
 
@@ -48,7 +48,8 @@ export function perch(parent,map,width,dir,clearance=0){
  geo.clearGroups()
  geo.addGroup(0,cols*18*6,0)
  geo.addGroup(cols*19*6,cols*27*6,1)
- paintSurface(mat)
+ paintTerrain(mat,.32)
+ paintTerrain(turf,.28,true)
  const platform=new T.Mesh(geo,[turf,mat]);parent.add(platform);platform.scale.x=dir
  platform.receiveShadow=true
  turfPlants(parent,width,clearance)
@@ -56,7 +57,7 @@ export function perch(parent,map,width,dir,clearance=0){
 const grassArt=tex(canvas(128,160,c=>{
  c.clearRect(0,0,128,160)
  const g=c.createLinearGradient(0,18,0,150)
- g.addColorStop(0,'#c5bf69');g.addColorStop(.26,'#a8ad49');g.addColorStop(.7,'#66843d');g.addColorStop(1,'#35573a')
+ g.addColorStop(0,'#dce883');g.addColorStop(.26,'#99c765');g.addColorStop(.7,'#519467');g.addColorStop(1,'#255855')
  c.beginPath();c.moveTo(64,151);c.bezierCurveTo(50,116,48,81,65,14);c.bezierCurveTo(66,74,86,112,64,151);c.closePath();c.fillStyle=g;c.fill()
  c.save();c.clip()
  for(let i=0;i<110;i++){
@@ -105,7 +106,7 @@ function turfPlants(parent,width,clearance=0){
    for(let side=0;side<2;side++){
     const u=side,px=cx+(u-.5)*w*shape,py=y+h*v
     positions.push(px,py,cz);uvs.push(u,v)
-    const shade=(1-.20*v)*(tint||1);colors.push(shade,shade*.99,shade*.85)
+    const shade=(1-.20*v)*(tint||1);colors.push(shade,shade*1.08,shade*1.18)
    }
   }
   for(let j=0;j<rows;j++){

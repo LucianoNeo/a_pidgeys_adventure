@@ -4,6 +4,9 @@ Atualizado em 14/12/2026.
 
 ## Onde paramos
 
+- `paint.js` aplica sombras verde-azuladas à madeira e verdes iluminados ao musgo.
+  `perch.js`, `forest.js` e `creek.js` usam a paleta nos galhos, plataformas e margens.
+  Build e `npm test -- rapido` passaram. Captura da fase em `teste/fase.jpg`.
 - A v0.0.1 está pronta. A abertura foi aprovada, com ajuste posterior no apoio dos pais no galho.
 - Na cena do ninho, `film.js` fixa as patas dos pais no musgo e posiciona uma sombra por pata.
   `main.js` repassa a inclinação do galho e `party.js` mantém as pernas apoiadas ao abrir as asas.
